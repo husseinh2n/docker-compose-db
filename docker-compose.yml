@@ -1,0 +1,26 @@
+version: '3.8' # Define the Docker Compose file format version
+
+services:
+  web:
+    build: . # Build the Docker image using the Dockerfile in the current directory
+    ports:
+      - "5000:5000" # Map port 5000 on the host to port 5000 in the container
+    environment:
+      # Pass database connection details to the Flask app using the database service name as the host
+      - DATABASE_URL=postgresql://myuser:mypassword@db:5432/mydb
+    depends_on:
+      - db # Ensure the 'db' service starts before the 'web' service starts
+
+  db:
+    image: postgres:15-alpine # Use a lightweight, official PostgreSQL image
+    environment:
+      POSTGRES_USER: myuser # Set the default database user
+      POSTGRES_PASSWORD: mypassword # Set the password for the default user
+      POSTGRES_DB: mydb # Create an initial database with this name
+    ports:
+      - "5432:5432" # Map port 5432 on the host to port 5432 in the container for debugging
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Persist database data even if the container is stopped
+
+volumes:
+  postgres_data: # Define the named volume used for database persistence
